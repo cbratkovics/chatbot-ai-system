@@ -3,19 +3,11 @@
 A FastAPI / Next.js LLM gateway reference implementation with SSE streaming, provider failover,
 optional caching, request guardrails and inspectable evaluation artifacts.
 
-The public release in this branch is a **static project overview and recorded evaluation site**.
-Live model generation is not hosted by this release. The gateway and original chat interface
-remain available as optional local reference. No backend, managed Redis, database, model API or
-embedding API is needed to build or serve the public site.
+[View the static project overview](https://chatbot-ai-system.vercel.app/) · [Inspect recorded evaluations](https://chatbot-ai-system.vercel.app/evals/)
 
-The existing Vercel project is the intended host; this change has **not been promoted to production**. It does
-not establish what the currently published URL serves, and it does not stop existing bills.
-The owner must verify deployment and the actual Render resources separately.
-
-The static export is eligible for $0 hosting on a Vercel Hobby account that meets its eligibility
-and usage limits. SQL Genius must also remain within eligible free static hosting for the two
-projects' combined public runtime cost to be $0; SQL Genius was not inspected or changed here.
-Optional local provider calls and existing cloud resources are outside that claim.
+The public site serves a static export with recorded results. It makes no requests to a model,
+embedding service, database or gateway. To run the gateway and original chat interface, see
+[local development](docs/LOCAL_DEVELOPMENT.md). Local calls to external providers can incur charges.
 
 ## Explore the engineering
 
@@ -121,4 +113,4 @@ gateway; `tests/` offline/live-marked checks; `evals/` recorded evidence and opt
 `docker/` and `infrastructure/` optional full-stack examples. Historical audits and known gaps
 remain in [docs/TEST_TRIAGE.md](docs/TEST_TRIAGE.md) and [docs/DIAGNOSIS.md](docs/DIAGNOSIS.md).
 
-[MIT license](LICENSE) · [GitHub About draft](docs/portfolio/GITHUB_ABOUT.md)
+[MIT license](LICENSE) · [Project summary](docs/portfolio/GITHUB_ABOUT.md)

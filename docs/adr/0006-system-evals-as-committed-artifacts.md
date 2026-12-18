@@ -10,8 +10,8 @@
 The README used to carry a benchmark table with placeholders ("*run the script*") and a demo
 script with example latencies typed from memory. The chat UI showed per-message telemetry but
 nothing aggregate, and nothing measured whether the cache returned the *right* answer, only
-whether it returned one. A hiring manager had no way to see precision or recall; a staff
-engineer had no way to check a claim without running the system.
+whether it returned one. Reviewers needed a way to inspect cache precision and recall
+without running the system.
 
 ## Decision
 

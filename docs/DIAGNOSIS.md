@@ -1,12 +1,14 @@
-# Live Demo Diagnosis — `POST /api/v1/chat/completions` fails
+# Historical incident report for `POST /api/v1/chat/completions`
+
+This report describes an earlier hosted gateway. The [current site](../README.md) serves
+recorded evaluations. See [ADR 0003](adr/0003-provider-failover-policy.md) for the resulting
+failover policy.
 
 Date: 2026-09-08. Phase 0 of the production-readiness pass. Read-only: nothing in `src/` or `frontend/` was changed.
 
 ## TL;DR
 
 The live backend is up, CORS is correct, `/health` is green, and the request reaches OpenAI. **OpenAI rejects it with HTTP 429 `insufficient_quota` / `credit_balance_exhausted` — the account has no credits.** The backend mislabels that as a rate limit, retries it three times (wasting ~5 s), and returns `429 "OpenAI rate limit exceeded"`. The frontend throws that response away and prints `Request failed`. The Anthropic account is also out of credits, so switching models in the dropdown would fail too.
-
-Two sentence interview version: *"The demo wasn't broken by infrastructure; it was broken by a billing state that the code reported as a rate limit and the UI reported as nothing. The fix is to classify quota errors as non-retryable 402s, surface the real error in the UI, and fail over to a free provider."*
 
 ## 1. Request path map
 
@@ -78,7 +80,7 @@ CORS-on-500 check (in-process, `TestClient`, a throwaway route that raises `Runt
 - Evidence: live 429 in 5.18 s; direct probe returns `insufficient_quota` / `credit_balance_exhausted`; the same error for `gpt-4o-mini`, so it is not model-specific.
 - Code: `providers/openai_provider.py:178-195` treats every `openai.RateLimitError` as transient. OpenAI uses HTTP 429 for both `rate_limit_exceeded` (transient) and `insufficient_quota` (permanent until billing changes).
 - Minimal fix: (a) add credits and a hard monthly limit in the OpenAI dashboard; (b) in the provider, inspect `e.code` / `e.body["error"]["type"]`: if `insufficient_quota` → raise `QuotaExceededError` (already defined in `providers/base.py:135`) with `status_code=402`, `retryable=False`, no backoff; map it to HTTP 402 in `api/chat.py`. Same treatment for Anthropic's 400 "credit balance is too low".
-- Why it matters in an interview: a permanent error was being retried, which triples cost pressure on a real rate limit and hides a billing problem behind a transient-looking status.
+- Operational impact: retries delayed the response without resolving the billing condition. The generic error also hid the action needed to restore service.
 
 ### RC2 — Frontend discards the error (CONFIRMED, code)
 - `ChatInterface/index.tsx:56,63-65`: `throw new Error(...)` inside `try`, then `catch {}` with no argument. Status, `request_id`, and message are lost; user sees `Request failed`.
@@ -157,27 +159,7 @@ Every failure is under `tests/integration/`; `tests/unit/`, `tests/contract/`, a
 
 Phase 1 will treat this list as the baseline: new tests must pass, and I will not count a pre-existing failure as "introduced" unless it appears outside this list. Whether to fix or quarantine the pre-existing failures is a scope decision for you.
 
-## 6. What Chris needs to verify in the dashboards (names only, never values)
+## 6. Current configuration
 
-**OpenAI platform**
-- [ ] Billing → add prepaid credits. This is the actual outage.
-- [ ] Set a **hard** monthly usage limit of $5 (Phase 1 target) and an email alert at $3.
-- [ ] Confirm the key used on Render belongs to the project whose credits you just added (project-scoped keys can point at a different budget).
-
-**Render (backend service)**
-- [ ] `OPENAI_API_KEY` — set, and the same key the probe above will accept once credits exist.
-- [ ] `ANTHROPIC_API_KEY` — either add Anthropic credits or plan to remove it from the demo; today it fails with "credit balance too low".
-- [ ] `ENVIRONMENT` — live reports `development`; decide whether that is intentional (it currently only affects `/redoc` and log text).
-- [ ] `CORS_ORIGINS` — confirmed working for `https://chatbot-ai-system.vercel.app`; note the exact value so `render.yaml` can be corrected.
-- [ ] `REDIS_URL` — confirm whether a Render Key Value instance is attached and on which plan; Phase 1 makes it optional either way.
-- [ ] `DEFAULT_MODEL`, `REQUEST_TIMEOUT`, `MAX_RETRIES` — note current values; Phase 1 changes defaults to `gpt-4o-mini`, 30 s, 2.
-- [ ] Start command — confirm whether it still uses `--workers 2` (memory pressure on 512 MB) and which plan the service is actually on (`render.yaml` says `starter`).
-- [ ] After Phase 1: `ENABLE_VECTOR_SEARCH` (leave unset/false), fallback provider key name (to be decided: `GROQ_API_KEY` or `GEMINI_API_KEY`), and the demo guardrail variables.
-
-**Vercel (frontend)**
-- [ ] `NEXT_PUBLIC_API_URL` — points at the Render service (the code also falls back to it when unset).
-- [ ] `NEXT_PUBLIC_WS_URL` — only needed if the WebSocket path is used in Phase 2.
-- [ ] `vercel.json` CSP `connect-src` already allows the Render origin; it also allows `https://*.pinecone.io`, which can be removed once vector search is flagged off.
-
-**Local**
-- [ ] Recreate the virtualenv so `poetry run …` works again (`poetry env remove --all && poetry install`, no dependency changes).
+The original hosted setup has been superseded. See [local development](LOCAL_DEVELOPMENT.md)
+for the optional gateway and [static deployment](../frontend/DEPLOYMENT.md) for the public site.

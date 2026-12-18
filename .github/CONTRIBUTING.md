@@ -179,7 +179,7 @@ When adding an option:
 1. Add the field with an env alias and a default that keeps the demo working without it.
 2. Document it in `.env.example` (and `frontend/.env.example` for `NEXT_PUBLIC_*`).
 3. Document it for optional local backend use; do not add services to the static public release.
-4. If it changes behaviour worth explaining in an interview, write an ADR in `docs/adr/`.
+4. For changes to architecture or significant tradeoffs, write an ADR in `docs/adr/`.
 
 ## Security
 

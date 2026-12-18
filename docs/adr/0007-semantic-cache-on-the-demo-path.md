@@ -11,9 +11,9 @@ instance. That path was also never wired into the request route, so "semantic ca
 label with no behaviour behind it. A paraphrase of a cached question was a MISS, and the UI
 could not show a similarity score that was not the constant 1.0.
 
-The showcase needs a hiring manager to see, within a minute, a paraphrase served from cache
-with a real similarity score and the provider cost it avoided, and a staff engineer to be able
-to read the precision/recall of that matching in `evals/results/latest.json` (ADR 0006).
+A cache hit on a paraphrase should expose the similarity score and estimated provider cost
+avoided. The recorded evaluation in `evals/results/latest.json` (ADR 0006) lets readers check
+precision and recall, including the risk of reusing an incorrect answer.
 
 ## Decision
 

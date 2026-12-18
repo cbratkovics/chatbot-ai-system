@@ -124,8 +124,7 @@ class ProviderChain:
     ) -> None:
         self._make_provider = make_provider
         self._fallbacks = list(fallbacks)
-        # Demo switch: the first candidate "fails" with a 503 before it is ever called, so an
-        # interviewer can watch failover happen without touching a real provider.
+        # Simulate a 503 before calling the first candidate. Real fallback calls are still possible.
         self.simulate_primary_failure = simulate_primary_failure
 
     def _simulated_failure(self, provider_name: str, model: str) -> Tuple[Attempt, ProviderError]:

@@ -1,32 +1,24 @@
-# Portfolio Project: Enterprise AI Chat Platform
+# Multi-provider chat gateway
 
-## Achievements
+The [public overview](https://chatbot-ai-system.vercel.app/) is a static site.
+The [evaluation page](https://chatbot-ai-system.vercel.app/evals/) displays historical
+measurements from a local run. No live provider is called when viewing either page.
 
-### Engineering Capabilities
-- **Resilience**: Circuit breakers, health checks, graceful degradation
-- **Latency Optimization**: Response caching and connection pooling
-- **Cost Optimization**: Semantic caching with vector similarity matching
-- **Streaming**: Server-Sent Events over one POST, with client-observed timings on every message
+## What the evaluation shows
 
-### Technical Excellence
-- **10+ Design Patterns**: Strategy, Adapter, Circuit Breaker, Saga, Repository
-- **Multi-Tenant SaaS**: JWT auth, rate limiting, usage tracking, billing
-- **AI Orchestration**: OpenAI GPT-4, Anthropic Claude, Llama 3
-- **Production Ready**: Docker, Kubernetes, Terraform, CI/CD
+- **Failure handling.** The primary failure was simulated before the primary request.
+  The fallback provider returned real responses. This exercise cannot establish uptime.
+- **Cache quality.** Similar questions can have different answers. Inspect false positives,
+  precision and recall before choosing a matching threshold.
+- **Streaming.** The recorded checks validate the order and metadata of server-sent events.
+  Response timing depends on the local environment and provider.
 
-### Quick Demo
-```bash
-git checkout demo && ./setup_demo.sh
-```
-Setup in < 5 minutes!
+## Explore the implementation
 
-## View Branches
-- `main`: Full enterprise system with all features
-- `demo`: Streamlined version for quick testing
+- [Recorded run and limitations](../../README.md#read-the-recorded-evidence)
+- [Provider failover policy](../adr/0003-provider-failover-policy.md)
+- [Cache matching](../adr/0007-semantic-cache-on-the-demo-path.md)
+- [Static publication design](../adr/0008-static-public-evidence.md)
+- [Run the optional gateway locally](../LOCAL_DEVELOPMENT.md)
 
-## Technologies Mastered
-Backend: FastAPI, Python 3.11, AsyncIO, SQLAlchemy
-Frontend: Next.js 14, TypeScript, Tailwind CSS
-Infrastructure: Docker, Kubernetes, Terraform
-Databases: PostgreSQL, Redis, Pinecone
-Monitoring: Prometheus, Grafana, Jaeger
+Local requests to external providers may incur charges.
